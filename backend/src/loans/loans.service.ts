@@ -1,18 +1,18 @@
 import { Injectable, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { DataService } from '../data/data.service.js';
+import { Loan, LoansResponse, MessageResponse } from '../common/interfaces/index.js';
 
 @Injectable()
 export class LoansService {
   constructor(private readonly dataService: DataService) {}
 
-  getAllLoans(userRole: string, status?: string) {
+  getAllLoans(userRole: string, status?: string): LoansResponse {
     let loans = status
       ? this.dataService.getLoansByStatus(status)
       : this.dataService.getLoans();
 
-    // Strip totalLoan for non-admin/superAdmin users
     if (userRole === 'staff') {
-      loans = loans.map((loan: any) => ({
+      loans = loans.map((loan) => ({
         ...loan,
         applicant: {
           ...loan.applicant,
@@ -24,11 +24,11 @@ export class LoansService {
     return { loans };
   }
 
-  getLoansByUserEmail(email: string, userRole: string) {
+  getLoansByUserEmail(email: string, userRole: string): LoansResponse {
     let loans = this.dataService.getLoansByUserEmail(email);
 
     if (userRole === 'staff') {
-      loans = loans.map((loan: any) => ({
+      loans = loans.map((loan) => ({
         ...loan,
         applicant: {
           ...loan.applicant,
@@ -40,11 +40,11 @@ export class LoansService {
     return { loans };
   }
 
-  getExpiredLoans(userRole: string) {
+  getExpiredLoans(userRole: string): LoansResponse {
     let loans = this.dataService.getExpiredLoans();
 
     if (userRole === 'staff') {
-      loans = loans.map((loan: any) => ({
+      loans = loans.map((loan) => ({
         ...loan,
         applicant: {
           ...loan.applicant,
@@ -56,7 +56,7 @@ export class LoansService {
     return { loans };
   }
 
-  deleteLoan(loanId: string, userRole: string) {
+  deleteLoan(loanId: string, userRole: string): MessageResponse {
     if (userRole !== 'superAdmin') {
       throw new ForbiddenException('Only super admin can delete loans');
     }

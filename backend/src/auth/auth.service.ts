@@ -1,6 +1,7 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { DataService } from '../data/data.service.js';
+import { Staff, LoginResponse, MessageResponse } from '../common/interfaces/index.js';
 
 @Injectable()
 export class AuthService {
@@ -11,7 +12,7 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {}
 
-  async validateUser(email: string, password: string) {
+  async validateUser(email: string, password: string): Promise<Staff> {
     const staff = this.dataService.getStaffByEmail(email);
     if (!staff) {
       throw new UnauthorizedException('Invalid email or password');
@@ -22,7 +23,7 @@ export class AuthService {
     return staff;
   }
 
-  async login(email: string, password: string) {
+  async login(email: string, password: string): Promise<LoginResponse> {
     const user = await this.validateUser(email, password);
     const payload = {
       sub: user.id,
@@ -41,7 +42,7 @@ export class AuthService {
     };
   }
 
-  async logout(token: string) {
+  async logout(token: string): Promise<MessageResponse> {
     this.tokenBlacklist.add(token);
     return { message: 'Logged out successfully' };
   }

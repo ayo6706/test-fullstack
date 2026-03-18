@@ -103,9 +103,11 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
+import type { AxiosError } from 'axios';
 import api from '../services/api';
 import logoSrc from '../assets/logo.png';
 import heroSrc from '../assets/hero.png';
+import type { LoginResponse } from '../types';
 
 const email = ref('');
 const password = ref('');
@@ -119,7 +121,7 @@ const handleLogin = async () => {
   isLoading.value = true;
 
   try {
-    const response = await api.post('/login', {
+    const response = await api.post<LoginResponse>('/login', {
       email: email.value,
       password: password.value,
     });
@@ -128,9 +130,10 @@ const handleLogin = async () => {
     localStorage.setItem('accessToken', accessToken);
     localStorage.setItem('user', JSON.stringify(user));
     alert(`Welcome, ${user.name}!`);
-  } catch (error: any) {
-    if (error.response?.data?.error) {
-      errorMessage.value = error.response.data.error;
+  } catch (error: unknown) {
+    const axiosError = error as AxiosError<{ error?: string }>;
+    if (axiosError.response?.data?.error) {
+      errorMessage.value = axiosError.response.data.error;
     } else {
       errorMessage.value = 'An error occurred. Please check your credentials.';
     }
